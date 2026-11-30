@@ -1,0 +1,1939 @@
+// Bootstrap 5 theme for the Real Estate MLM back office.
+// docs/04_UI_UX_SPECIFICATION.md: "Professional, fast and low-confusion Admin panel."
+
+// 1. Theme overrides must come before Bootstrap so its maps pick them up.
+$primary: #1b4d8f;
+$secondary: #5a6b7f;
+$success: #1c7c4a;
+$info: #0d7ea8;
+$warning: #b8860b;
+$danger: #b02a37;
+
+$font-family-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+$font-size-base: 0.9375rem;
+$border-radius: 0.375rem;
+$body-bg: #f4f6f9;
+$body-color: #23303f;
+
+$enable-negative-margins: true;
+
+// 2. Bootstrap itself.
+@import "bootstrap/scss/bootstrap";
+
+// 3. Bootstrap Icons.
+$bootstrap-icons-font-dir: "bootstrap-icons/font/fonts";
+@import "bootstrap-icons/font/bootstrap-icons";
+
+// 4. Application shell.
+:root {
+  --app-sidebar-width: 250px;
+  --app-topbar-height: 56px;
+  --app-sidebar-bg: #142a45;
+  --app-sidebar-hover: #1e3d61;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  font-size: $font-size-base;
+}
+
+// --- Layout ------------------------------------------------------------
+.app-topbar {
+  height: var(--app-topbar-height);
+  background: #fff;
+  border-bottom: 1px solid $gray-300;
+  position: sticky;
+  top: 0;
+  z-index: $zindex-sticky;
+}
+
+.app-sidebar {
+  width: var(--app-sidebar-width);
+  background: var(--app-sidebar-bg);
+  color: rgba(255, 255, 255, 0.75);
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: $zindex-fixed;
+  overflow-y: auto;
+  transition: transform 0.2s ease-in-out;
+
+  .app-brand {
+    height: var(--app-topbar-height);
+    display: flex;
+    align-items: center;
+    padding: 0 1rem;
+    color: #fff;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    text-decoration: none;
+  }
+
+  .nav-link {
+    color: rgba(255, 255, 255, 0.75);
+    padding: 0.55rem 1rem;
+    border-radius: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.9rem;
+
+    i {
+      width: 1.1rem;
+      text-align: center;
+      font-size: 1rem;
+    }
+
+    &:hover,
+    &:focus {
+      color: #fff;
+      background: var(--app-sidebar-hover);
+    }
+
+    &.active {
+      color: #fff;
+      background: $primary;
+      font-weight: 500;
+      box-shadow: inset 3px 0 0 rgba(255, 255, 255, 0.85);
+    }
+
+    &.disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+  }
+
+  .nav-section {
+    padding: 1rem 1rem 0.35rem;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  // A parent item that opens a submenu. It is a toggle, not a destination —
+  // the pages live underneath it.
+  .nav-group-toggle {
+    .nav-group-caret {
+      font-size: 0.7rem;
+      transition: transform 0.15s ease;
+    }
+
+    &.collapsed .nav-group-caret {
+      transform: rotate(-90deg);
+    }
+
+    // An open parent is highlighted, but never as strongly as the child page
+    // actually being viewed — otherwise two things look "current" at once.
+    &.active:not(.collapsed) {
+      background: var(--app-sidebar-hover);
+      box-shadow: none;
+      color: #fff;
+    }
+  }
+
+  .nav-submenu .nav-link {
+    padding-left: 2.75rem;
+    font-size: 0.85rem;
+
+    // Aligns the child labels under the parent's text rather than its icon.
+    &::before {
+      content: '';
+      position: absolute;
+      left: 1.5rem;
+      width: 0.4rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    position: relative;
+  }
+}
+
+.app-content {
+  margin-left: var(--app-sidebar-width);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-main {
+  flex: 1;
+  padding: 1.25rem;
+}
+
+// Off-canvas sidebar below the lg breakpoint.
+@include media-breakpoint-down(lg) {
+  .app-sidebar {
+    transform: translateX(-100%);
+
+    &.is-open {
+      transform: translateX(0);
+    }
+  }
+
+  .app-content {
+    margin-left: 0;
+  }
+}
+
+.app-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: $zindex-fixed - 1;
+}
+
+// --- Auth screen -------------------------------------------------------
+.auth-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: linear-gradient(160deg, #142a45 0%, #1b4d8f 100%);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+}
+
+// --- Utilities ---------------------------------------------------------
+.card {
+  border: 1px solid $gray-200;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+
+.stat-card {
+  .stat-value {
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .stat-label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: $gray-600;
+  }
+}
+
+// --- Sponsor tree -------------------------------------------------------
+.tree-node {
+  position: relative;
+}
+
+.tree-children {
+  margin-left: 1.35rem;
+  padding-left: 1rem;
+  border-left: 1px dashed $gray-400;
+}
+
+.tree-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.65rem;
+  margin: 0.25rem 0;
+  border: 1px solid $gray-300;
+  border-radius: $border-radius;
+  background: #fff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: $primary;
+    box-shadow: 0 1px 4px rgba(27, 77, 143, 0.12);
+  }
+
+  .tree-identity {
+    min-width: 0;
+    flex: 1 1 auto;
+
+    > span,
+    > a {
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .tree-stats,
+  .tree-actions {
+    flex: 0 0 auto;
+  }
+}
+
+.tree-toggle {
+  flex: 0 0 auto;
+  padding: 0 0.25rem;
+  line-height: 1;
+  border: 0;
+  background: transparent;
+  color: $primary;
+
+  &:hover:not(:disabled) {
+    color: shade-color($primary, 20%);
+  }
+}
+
+@include media-breakpoint-down(md) {
+  .tree-card {
+    flex-wrap: wrap;
+
+    .tree-identity {
+      flex: 1 1 100%;
+      order: 1;
+    }
+
+    .tree-toggle {
+      order: 0;
+    }
+
+    .tree-stats {
+      order: 2;
+    }
+
+    .tree-actions {
+      order: 3;
+      margin-left: auto;
+    }
+  }
+
+  .tree-children {
+    margin-left: 0.5rem;
+    padding-left: 0.6rem;
+  }
+}
+
+// --- Upline explorer ----------------------------------------------------
+.upline-rule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+
+.upline-rule-step {
+  border: 1px solid $gray-300;
+  border-radius: $border-radius;
+  padding: .45rem .7rem;
+  background: #fff;
+  flex: 1 1 170px;
+}
+
+.upline-rule-arrow {
+  color: $primary;
+  flex: 0 0 auto;
+}
+
+@include media-breakpoint-down(md) {
+  .upline-rule-arrow {
+    transform: rotate(90deg);
+    width: 100%;
+    text-align: center;
+  }
+}
+
+// Root → member hierarchy, drawn as an indented ladder.
+.hierarchy {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hierarchy-item {
+  position: relative;
+  padding: .2rem 0;
+
+  @for $i from 1 through 12 {
+    &:nth-child(#{$i}) {
+      padding-left: #{($i - 1) * 1.5}rem;
+    }
+  }
+}
+
+.hierarchy-rail {
+  position: absolute;
+  left: -0.75rem;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed $gray-400;
+}
+
+.hierarchy-item:first-child .hierarchy-rail {
+  display: none;
+}
+
+.hierarchy-node {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  border: 1px solid $gray-300;
+  border-radius: $border-radius;
+  background: #fff;
+  padding: .35rem .6rem;
+
+  &.is-inactive {
+    background: $gray-100;
+    border-style: dashed;
+    color: $gray-600;
+  }
+
+  &.is-current {
+    border-color: $primary;
+    background: rgba(27, 77, 143, .07);
+  }
+}
+
+.hierarchy-level {
+  font-size: .7rem;
+  font-weight: 600;
+  color: $gray-600;
+  background: $gray-200;
+  border-radius: 3px;
+  padding: 0 .3rem;
+  margin-right: .25rem;
+}
+
+// --- Sale entry ---------------------------------------------------------
+.sale-entry-card {
+  border-top: 3px solid $primary;
+}
+
+.selected-member {
+  border: 1px solid $success;
+  background: rgba(28, 124, 74, 0.06);
+  border-radius: $border-radius;
+  padding: 0.65rem 0.85rem;
+}
+
+.selected-member-avatar {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: $success;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+// Live direct-sale amount. Display only — the server is the source of truth.
+.direct-amount-box {
+  border: 1px dashed $gray-400;
+  border-radius: $border-radius;
+  padding: 0.6rem 0.9rem;
+  background: $gray-100;
+  min-height: calc(3.5rem + 2px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transition: border-color .15s ease, background .15s ease;
+
+  &.is-active {
+    border-style: solid;
+    border-color: $primary;
+    background: rgba(27, 77, 143, 0.06);
+
+    .direct-amount {
+      color: $primary;
+    }
+  }
+
+  .direct-amount {
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.1;
+    color: $gray-500;
+  }
+
+  .direct-amount-formula {
+    font-size: .78rem;
+    color: $gray-600;
+  }
+}
+
+// Inputs carrying a number should read as numbers.
+input[data-numeric] {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .01em;
+}
+
+.accordion-button {
+  font-weight: 500;
+
+  &:not(.collapsed) {
+    background: rgba(27, 77, 143, 0.06);
+    color: $primary;
+    box-shadow: none;
+  }
+
+  &:focus {
+    box-shadow: none;
+    border-color: $gray-300;
+  }
+}
+
+// Loading state for AJAX-driven regions. Never freeze the whole page —
+// docs/04_UI_UX_SPECIFICATION.md.
+.is-loading {
+  position: relative;
+  pointer-events: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.6);
+    z-index: 5;
+  }
+}
+
+.table > :not(caption) > * > * {
+  padding: 0.6rem 0.75rem;
+}
+
+.required-mark::after {
+  content: " *";
+  color: $danger;
+}
+
+// =======================================================================
+// Dashboard & report surfaces
+// =======================================================================
+// Bootstrap 5 throughout. Tailwind was removed in Phase 1 and re-adding it
+// would put two resets and two utility vocabularies on the same page — every
+// existing view is written in Bootstrap, so the cost lands as conflicts and
+// double payload, not polish. The premium look is built from Bootstrap's own
+// tokens instead.
+
+:root {
+  // One accent, used everywhere a value is plotted or emphasised. Validated
+  // against a white surface for contrast and colour-vision separation.
+  --chart-accent: #2a78d6;
+  --chart-grid: #e9ecef;
+  --chart-ink-muted: #6c757d;
+
+  --surface-ring: rgba(16, 32, 56, 0.08);
+  --surface-shadow: 0 1px 2px rgba(16, 32, 56, 0.04), 0 8px 24px -12px rgba(16, 32, 56, 0.18);
+  --surface-shadow-hover: 0 2px 4px rgba(16, 32, 56, 0.06), 0 16px 32px -14px rgba(16, 32, 56, 0.28);
+}
+
+// Columns of figures must align vertically; body text must not.
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.card {
+  border-color: var(--surface-ring);
+  box-shadow: var(--surface-shadow);
+}
+
+// --- Hero band ----------------------------------------------------------
+.hero-band {
+  border-radius: $border-radius * 2;
+  overflow: hidden;
+  border: 1px solid var(--surface-ring);
+  background: #fff;
+  box-shadow: var(--surface-shadow);
+}
+
+.hero-primary {
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #16345c 0%, $primary 55%, #2560a8 100%);
+  color: #fff;
+
+  .hero-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  // The one number the dashboard leads with.
+  .hero-figure {
+    font-size: clamp(1.9rem, 4vw, 2.75rem);
+    font-weight: 600;
+    line-height: 1.15;
+    margin: 0.35rem 0 0.25rem;
+  }
+
+  .hero-sub {
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.8);
+  }
+}
+
+.hero-cell {
+  padding: 1.25rem 1.5rem;
+  border-left: 1px solid var(--surface-ring);
+
+  .hero-cell-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: $gray-600;
+  }
+
+  .hero-cell-value {
+    font-size: 1.35rem;
+    font-weight: 600;
+    margin-top: 0.25rem;
+    overflow-wrap: anywhere;
+  }
+
+  .hero-cell-hint {
+    font-size: 0.78rem;
+    color: $gray-600;
+  }
+}
+
+@include media-breakpoint-down(sm) {
+  .hero-cell {
+    border-left: 0;
+    border-top: 1px solid var(--surface-ring);
+  }
+}
+
+@include media-breakpoint-down(lg) {
+  .hero-cell:first-child {
+    border-left: 0;
+  }
+}
+
+// --- Stat cards ---------------------------------------------------------
+.stat-card {
+  border-radius: $border-radius * 1.5;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+
+  .card-body > .d-flex > .bi {
+    font-size: 1.1rem;
+    color: $gray-500;
+  }
+
+  .stat-hint {
+    font-size: 0.78rem;
+    color: $gray-600;
+    margin-top: 0.15rem;
+  }
+
+  // A quiet colour bar so a row of tiles reads as a set without shouting.
+  &[class*="tone-"] {
+    border-top: 3px solid $gray-300;
+  }
+
+  @each $name, $color in (
+    "primary": $primary, "info": $info, "success": $success,
+    "warning": $warning, "secondary": $secondary
+  ) {
+    &.tone-#{$name} {
+      border-top-color: $color;
+
+      .card-body > .d-flex > .bi {
+        color: $color;
+      }
+    }
+  }
+}
+
+.stat-card-link {
+  text-decoration: none;
+  color: inherit;
+
+  &:hover,
+  &:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: var(--surface-shadow-hover);
+    border-color: rgba(27, 77, 143, 0.35);
+  }
+}
+
+.stat-card-accent {
+  background: linear-gradient(135deg, rgba(27, 77, 143, 0.06), rgba(27, 77, 143, 0));
+  border-color: rgba(27, 77, 143, 0.25);
+}
+
+// --- Calculation cards and figure tiles ---------------------------------
+// The small boxes that spell out a formula: sales, pool, divisor, share. Each
+// step carries its own colour, because four identical grey boxes make four
+// different quantities read as one list — the reading an operator must not
+// make when the numbers are money.
+//
+// Muted on purpose. These sit four-across above a data table and are labels,
+// not alerts; saturated fills would out-shout the figures inside them.
+$figure-tones: (
+  "primary": $primary,
+  "success": $success,
+  "info": $info,
+  "warning": $warning,
+  "secondary": $secondary,
+  "teal": #0f766e,
+  "purple": #6b46a8,
+  "indigo": #3f51a8,
+  "pink": #a8447a,
+);
+
+.figure-tile {
+  border: 1px solid $gray-300;
+  border-left: 3px solid $gray-400;
+  border-radius: $border-radius;
+  padding: 0.85rem 1rem;
+  background: #fff;
+
+  .figure-label {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: $gray-700;
+  }
+
+  .figure-value {
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.35;
+    margin: 0.1rem 0 0.15rem;
+    overflow-wrap: anywhere;
+  }
+
+  .figure-note {
+    font-size: 0.78rem;
+    color: $gray-600;
+  }
+
+  @each $name, $color in $figure-tones {
+    &.tone-#{$name} {
+      border-left-color: $color;
+      background: tint-color($color, 94%);
+      border-color: tint-color($color, 70%);
+
+      .figure-label { color: shade-color($color, 15%); }
+      .figure-value { color: shade-color($color, 30%); }
+    }
+  }
+}
+
+// A calculation card wears the colour of the calculation it explains, so two
+// pools on one page are told apart before either is read.
+.calc-card {
+  border-top: 3px solid $gray-300;
+
+  @each $name, $color in $figure-tones {
+    &.tone-#{$name} {
+      border-top-color: $color;
+    }
+  }
+}
+
+// --- Reward engine cards ------------------------------------------------
+.engine-card {
+  border-radius: $border-radius * 1.5;
+  overflow: hidden;
+  border-top: 3px solid $gray-300;
+
+  .engine-title {
+    font-weight: 600;
+  }
+
+  .engine-basis {
+    font-size: 0.75rem;
+    color: $gray-600;
+  }
+
+  .engine-figure {
+    font-size: 1.6rem;
+    font-weight: 600;
+    margin-top: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  .engine-caption {
+    font-size: 0.78rem;
+    color: $gray-600;
+  }
+
+  .engine-progress {
+    height: 0.4rem;
+    background: $gray-200;
+  }
+
+  @each $name, $color in (
+    "primary": $primary, "info": $info, "warning": $warning
+  ) {
+    &.tone-#{$name} {
+      border-top-color: $color;
+
+      .engine-title .bi { color: $color; }
+      .engine-progress .progress-bar { background-color: $color; }
+    }
+  }
+}
+
+.engine-link {
+  display: block;
+  background: #fff;
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: $primary;
+
+  &:hover,
+  &:focus-visible {
+    background: $gray-100;
+    color: shade-color($primary, 15%);
+  }
+}
+
+// --- Sales trend chart --------------------------------------------------
+.trend-plot {
+  position: relative;
+  padding-left: 3.25rem;
+}
+
+.trend-grid {
+  position: absolute;
+  inset: 0 0 1.9rem 3.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.trend-grid-line {
+  position: relative;
+  border-top: 1px dashed var(--chart-grid);
+
+  // Axis ticks sit outside the plot so they never overlap a mark.
+  .trend-grid-label {
+    position: absolute;
+    right: calc(100% + 0.5rem);
+    top: -0.55rem;
+    font-size: 0.7rem;
+    color: var(--chart-ink-muted);
+    white-space: nowrap;
+  }
+}
+
+.trend-columns {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  height: 200px;
+}
+
+.trend-column {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.trend-bar-track {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: flex-end;
+}
+
+.trend-bar {
+  position: relative;
+  width: 100%;
+  // Rounded data-end, anchored square to the baseline.
+  border-radius: 4px 4px 0 0;
+  background: var(--chart-accent);
+  transition: filter 0.15s ease;
+  min-height: 0;
+
+  &:hover {
+    filter: brightness(1.12);
+  }
+
+  // The whole column is the hit target, not just the drawn bar.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -100vh 0 0 0;
+  }
+}
+
+.trend-column.is-current .trend-bar {
+  // The month still in progress is marked as incomplete, not as smaller.
+  background: repeating-linear-gradient(
+    135deg,
+    var(--chart-accent),
+    var(--chart-accent) 6px,
+    #{mix(#2a78d6, #fff, 82%)} 6px,
+    #{mix(#2a78d6, #fff, 82%)} 12px
+  );
+}
+
+.trend-direct-label {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: $body-color;
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.trend-tooltip {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translate(-50%, -0.5rem);
+  display: none;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: $border-radius;
+  background: #1f2937;
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  white-space: nowrap;
+  z-index: 5;
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.5);
+}
+
+.trend-bar:hover .trend-tooltip,
+.trend-bar:focus-visible .trend-tooltip {
+  display: flex;
+}
+
+.trend-x-label {
+  height: 1.9rem;
+  padding-top: 0.4rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--chart-ink-muted);
+}
+
+.trend-now {
+  display: block;
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--chart-accent);
+  font-weight: 600;
+}
+
+.trend-table summary {
+  cursor: pointer;
+}
+
+// --- Top sellers --------------------------------------------------------
+.leader-rank {
+  display: inline-block;
+  width: 1.35rem;
+  height: 1.35rem;
+  line-height: 1.35rem;
+  margin-right: 0.35rem;
+  border-radius: 50%;
+  background: $gray-200;
+  color: $gray-700;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.leader-progress {
+  height: 0.3rem;
+  background: $gray-200;
+
+  .progress-bar {
+    background-color: var(--chart-accent);
+  }
+}
+
+// --- Filter bar & sortable data tables ----------------------------------
+.filter-bar {
+  border-radius: $border-radius * 1.5;
+}
+
+.data-table {
+  thead th {
+    background: $gray-100;
+    border-bottom: 1px solid $gray-300;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: $gray-700;
+    white-space: nowrap;
+  }
+
+  .table-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: inherit;
+    text-decoration: none;
+
+    .bi {
+      font-size: 0.7rem;
+      opacity: 0.45;
+    }
+
+    &:hover .bi {
+      opacity: 1;
+    }
+  }
+
+  thead th.is-sorted {
+    color: $primary;
+
+    .table-sort .bi {
+      opacity: 1;
+    }
+  }
+
+  tfoot th {
+    background: $gray-100;
+    border-top: 2px solid $gray-300;
+  }
+}
+
+// Below md the table scrolls horizontally rather than crushing its columns.
+@include media-breakpoint-down(md) {
+  .data-table {
+    min-width: 34rem;
+  }
+}
+
+// --- Target contribution tree -------------------------------------------
+// The team tree behind one target verdict. Server-rendered and fully expanded:
+// zero-selling branches are pruned away before it reaches the page, so what
+// remains is only the working behind the measured figure.
+.target-tree {
+  .tree-children {
+    margin-left: 1.1rem;
+    padding-left: 0.9rem;
+  }
+}
+
+.target-node {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.45rem 0.7rem;
+  margin: 0.3rem 0;
+  border: 1px solid $gray-300;
+  border-left: 3px solid $gray-400;
+  border-radius: $border-radius;
+  background: #fff;
+
+  &.is-subject {
+    border-left-color: $primary;
+    background: rgba(27, 77, 143, 0.04);
+  }
+
+  // A member who sold nothing themselves but whose downline did. They are shown
+  // because the tree needs them to connect the sellers below.
+  &.is-passthrough {
+    border-style: dashed;
+    background: $gray-100;
+  }
+
+  .target-node-identity {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow-wrap: anywhere;
+  }
+
+  .target-node-figures {
+    flex: 0 0 auto;
+    text-align: right;
+    line-height: 1.25;
+  }
+
+  // The member's personal sale, deliberately quiet next to the team figure.
+  .target-node-own {
+    font-size: 0.75rem;
+    color: $gray-600;
+  }
+}
+
+@include media-breakpoint-down(md) {
+  .target-node {
+    flex-wrap: wrap;
+
+    .target-node-identity {
+      flex: 1 1 100%;
+    }
+
+    .target-node-figures {
+      text-align: left;
+    }
+  }
+
+  .target-tree .tree-children {
+    margin-left: 0.4rem;
+    padding-left: 0.55rem;
+  }
+}
+
+// --- Company Club calculation tree --------------------------------------
+// The monthly calculation drawn top-to-bottom: club, sales, rate, pool,
+// recipient count, equal share, then the recipients themselves. Every node
+// carries a real figure, so the diagram is the arithmetic rather than an
+// illustration of it.
+.cc-tree {
+  --cc-line: #{$gray-400};
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.25rem .5rem;
+
+  .cc-tree-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+
+  .cc-connector {
+    width: 2px;
+    height: 1.15rem;
+    background: var(--cc-line);
+  }
+
+  .cc-connector-tall {
+    height: 1.75rem;
+  }
+
+  .cc-node {
+    min-width: 13rem;
+    max-width: 100%;
+    text-align: center;
+    padding: .6rem 1.1rem;
+    border: 1px solid $gray-300;
+    border-radius: .5rem;
+    background: #fff;
+  }
+
+  .cc-node-label {
+    font-size: .75rem;
+    color: $gray-600;
+    text-transform: uppercase;
+    letter-spacing: .02em;
+  }
+
+  .cc-node-value {
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .cc-node-sub {
+    font-size: .75rem;
+    color: $gray-600;
+  }
+
+  .cc-node-club {
+    background: $primary;
+    border-color: $primary;
+    color: #fff;
+    font-weight: 600;
+    letter-spacing: .04em;
+
+    .cc-node-sub { color: rgba(255, 255, 255, .8); }
+  }
+
+  .cc-node-operator {
+    min-width: auto;
+    padding: .3rem .9rem;
+    font-weight: 600;
+    background: $gray-100;
+  }
+
+  .cc-node-pool .cc-node-value,
+  .cc-node-share .cc-node-value {
+    color: $primary;
+  }
+
+  .cc-node-share {
+    border-color: $primary;
+    border-width: 2px;
+  }
+
+  // The recipients fan out beneath the share, joined by one horizontal rule so
+  // the branching reads as a single distribution rather than a list.
+  .cc-recipients {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .75rem;
+    padding-top: 1.25rem;
+    width: 100%;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 12%;
+      right: 12%;
+      height: 2px;
+      background: var(--cc-line);
+    }
+  }
+
+  .cc-recipient {
+    position: relative;
+    display: block;
+    min-width: 10.5rem;
+    padding: .55rem .75rem;
+    border: 1px solid $gray-300;
+    border-radius: .5rem;
+    background: #fff;
+    text-align: center;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color .15s ease, box-shadow .15s ease;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: -1.25rem;
+      left: 50%;
+      width: 2px;
+      height: 1.25rem;
+      background: var(--cc-line);
+    }
+
+    &:hover {
+      border-color: $primary;
+      box-shadow: 0 .25rem .6rem rgba(0, 0, 0, .08);
+    }
+  }
+
+  .cc-recipient-code {
+    font-size: .7rem;
+    color: $gray-600;
+  }
+
+  .cc-recipient-name {
+    font-size: .85rem;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cc-recipient-amount {
+    font-weight: 600;
+    color: $primary;
+  }
+
+  .cc-recipient-meta {
+    font-size: .7rem;
+    color: $gray-600;
+  }
+
+  .cc-recipient-inactive {
+    background: $gray-100;
+    opacity: .85;
+  }
+}
+
+// --- Company Club network tree ------------------------------------------
+// The Club is drawn as a fixed root because it is a system entity with no
+// member row. Its children are the members with no sponsor.
+.cc-network-root {
+  display: inline-block;
+  padding: .5rem 1.1rem;
+  border-radius: .5rem;
+  background: $primary;
+  color: #fff;
+  font-weight: 600;
+  letter-spacing: .03em;
+}
+
+.cc-level-badge {
+  font-size: .7rem;
+}
+
+// --- Company Club income distribution -----------------------------------
+// Two trees on one page: each seller with the sponsors their sale paid, and
+// the whole network from the Club down. Deliberately carries NO level
+// numbering — the nesting says who is above whom, and the figures are the
+// point of the screen.
+.cc-inc-tree {
+  overflow-x: auto;
+}
+
+.cc-inc-root {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: .75rem;
+}
+
+.cc-inc-root-figures {
+  font-size: .8rem;
+  color: $gray-600;
+}
+
+.cc-inc-children {
+  margin-left: 1.1rem;
+  padding-left: 1rem;
+  border-left: 1px dashed $gray-400;
+}
+
+.cc-inc-children-root {
+  border-left-color: $primary;
+}
+
+.cc-inc-node {
+  margin-top: .4rem;
+}
+
+.cc-inc-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  padding: .4rem .6rem;
+  border: 1px solid $gray-300;
+  border-radius: .4rem;
+  background: #fff;
+}
+
+// A member who was paid this month is the thing the page is about, so it is
+// the one row that carries an accent.
+.cc-inc-paid {
+  border-color: rgba($primary, .55);
+  background: rgba($primary, .04);
+}
+
+.cc-inc-inactive {
+  background: $gray-100;
+
+  .cc-inc-name { color: $gray-600; }
+}
+
+.cc-inc-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 1px solid $gray-400;
+  border-radius: .25rem;
+  background: #fff;
+  line-height: 1;
+}
+
+.cc-inc-toggle-static {
+  border-color: transparent;
+  background: transparent;
+}
+
+.cc-inc-code {
+  font-size: .72rem;
+  padding: .1rem .35rem;
+  border: 1px solid $gray-300;
+  border-radius: .25rem;
+  color: $gray-700;
+  white-space: nowrap;
+}
+
+.cc-inc-name {
+  font-weight: 600;
+  font-size: .85rem;
+}
+
+.cc-inc-figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem;
+  margin-left: auto;
+  font-size: .78rem;
+}
+
+.cc-inc-sale {
+  padding: .1rem .4rem;
+  border-radius: .25rem;
+  background: rgba($success, .12);
+  color: darken($success, 8%);
+  white-space: nowrap;
+}
+
+.cc-inc-branch {
+  padding: .1rem .4rem;
+  border-radius: .25rem;
+  background: $gray-100;
+  color: $gray-700;
+  white-space: nowrap;
+}
+
+.cc-inc-reward {
+  padding: .1rem .45rem;
+  border-radius: .25rem;
+  background: $primary;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover { color: #fff; background: darken($primary, 7%); }
+}
+
+// --- Seller -> sponsors chain -------------------------------------------
+.cc-chain {
+  padding: .6rem .75rem;
+  border: 1px solid $gray-300;
+  border-radius: .5rem;
+  margin-bottom: .6rem;
+  background: #fff;
+}
+
+.cc-chain-excluded {
+  background: $gray-100;
+  opacity: .9;
+}
+
+.cc-chain-seller {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+
+.cc-chain-sqft {
+  font-weight: 600;
+  color: darken($success, 8%);
+}
+
+.cc-chain-links {
+  margin-top: .35rem;
+  margin-left: .6rem;
+  padding-left: .9rem;
+  border-left: 1px dashed $gray-400;
+}
+
+.cc-chain-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem;
+  padding: .2rem 0;
+  font-size: .85rem;
+}
+
+.cc-chain-arrow {
+  color: $gray-500;
+}
+
+.cc-chain-skipped {
+  color: $gray-600;
+
+  .cc-inc-name { text-decoration: line-through; }
+}
+
+@include media-breakpoint-down(md) {
+  .cc-inc-figures {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+// --- Member registration form -------------------------------------------
+// A six-section form. The rail on the left is the map; the sections are the
+// work. Both are plain Bootstrap collapse underneath — everything here is
+// appearance, so the form still functions with the stylesheet missing.
+
+.member-form {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.member-form-rail-inner {
+  position: sticky;
+  top: calc(var(--app-topbar-height) + 1rem);
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  padding: .5rem;
+  background: #fff;
+  border: 1px solid $gray-300;
+  border-radius: $border-radius;
+}
+
+.member-rail-item {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  width: 100%;
+  padding: .45rem .55rem;
+  border: 0;
+  border-radius: $border-radius;
+  background: transparent;
+  color: $gray-700;
+  font-size: .85rem;
+  text-align: left;
+  transition: background-color .12s ease, color .12s ease;
+
+  i { color: $gray-500; }
+
+  &:hover {
+    background: $gray-100;
+    color: $body-color;
+  }
+
+  &.is-open {
+    background: rgba($primary, .08);
+    color: $primary;
+    font-weight: 600;
+
+    i { color: $primary; }
+  }
+
+  &.has-error {
+    color: $danger;
+
+    i { color: $danger; }
+  }
+
+  span:not(.member-rail-dot) {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+// Filled when the section holds anything, so a collapsed form still shows
+// where the data is.
+.member-rail-dot {
+  flex: 0 0 auto;
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  border: 1px solid $gray-400;
+  background: transparent;
+
+  &.is-filled {
+    background: $success;
+    border-color: $success;
+  }
+}
+
+.member-rail-actions {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .5rem .55rem .15rem;
+  margin-top: .35rem;
+  border-top: 1px solid $gray-200;
+  font-size: .8rem;
+}
+
+.member-sections {
+  display: flex;
+  flex-direction: column;
+}
+
+// The toggle IS the section header. Its own `.collapsed` class (maintained by
+// Bootstrap) is what closes the bottom corners and adds the gap, so the joined
+// card look needs no wrapper element.
+.member-section-toggle {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  width: 100%;
+  padding: .8rem 1rem;
+  border: 1px solid $gray-300;
+  border-radius: $border-radius;
+  background: #fff;
+  text-align: left;
+  transition: background-color .12s ease, border-color .12s ease, margin .2s ease;
+
+  &:not(.collapsed) {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom-color: transparent;
+    background: $gray-100;
+    margin-bottom: 0;
+
+    .member-section-chevron i { transform: rotate(180deg); }
+  }
+
+  &.collapsed {
+    margin-bottom: .75rem;
+
+    &:hover { background: $gray-100; }
+  }
+
+  &.has-error {
+    border-color: $danger;
+    background: rgba($danger, .04);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba($primary, .4);
+    outline-offset: 1px;
+  }
+}
+
+.member-section-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  border-radius: $border-radius;
+  background: rgba($primary, .1);
+  color: $primary;
+}
+
+.member-section-titles {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.member-section-title {
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.member-section-summary {
+  color: $gray-600;
+  font-size: .8rem;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.member-section-chevron {
+  flex: 0 0 auto;
+  color: $gray-500;
+
+  i {
+    display: inline-block;
+    transition: transform .2s ease;
+  }
+}
+
+.member-section-body-wrap {
+  border: 1px solid $gray-300;
+  border-top: 0;
+  border-bottom-left-radius: $border-radius;
+  border-bottom-right-radius: $border-radius;
+  background: #fff;
+
+  &.show,
+  &.collapsing { margin-bottom: .75rem; }
+}
+
+.member-section-body {
+  padding: 1.1rem 1rem 1.25rem;
+}
+
+// A derived value is not an empty box the operator forgot — it is an answer.
+input.is-derived {
+  background-color: $gray-100;
+  font-weight: 600;
+}
+
+// Save/cancel, pinned so they stay reachable from any section.
+.member-form-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin-top: 1rem;
+  padding: .75rem 1rem;
+  background: rgba(#fff, .96);
+  border: 1px solid $gray-300;
+  border-radius: $border-radius;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, .05);
+}
+
+// --- Address ------------------------------------------------------------
+.member-address-block {
+  height: 100%;
+  padding: 1rem;
+  border: 1px solid $gray-200;
+  border-radius: $border-radius;
+  background: $gray-100;
+}
+
+.member-address-title {
+  margin-bottom: .75rem;
+  font-weight: 600;
+  font-size: .9rem;
+  color: $gray-700;
+}
+
+.member-address-mirror {
+  padding: .75rem;
+  border: 1px dashed $gray-400;
+  border-radius: $border-radius;
+  background: #fff;
+  color: $gray-700;
+  font-size: .85rem;
+}
+
+// --- Mobile number -------------------------------------------------------
+// The counter lives over the input's right-hand padding, because an <input>
+// cannot hold children and a count placed beside the box is a count nobody
+// reads while typing.
+.member-mobile {
+  position: relative;
+
+  .form-control {
+    padding-right: 3.25rem;
+    letter-spacing: .04em;
+  }
+
+  .input-group-text {
+    font-variant-numeric: tabular-nums;
+    color: $gray-700;
+    background: $gray-200;
+  }
+}
+
+.member-mobile-count {
+  position: absolute;
+  top: 50%;
+  right: .6rem;
+  z-index: 5;
+  transform: translateY(-50%);
+  color: $gray-500;
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+
+  // Ten digits reads as finished, not merely long.
+  &.is-complete {
+    color: $success;
+    font-weight: 600;
+  }
+
+  // A record entered before the ten-digit rule can hold something longer.
+  // It is shown as it is rather than trimmed, so the count has to say so.
+  &.is-over {
+    color: $danger;
+    font-weight: 600;
+  }
+}
+
+// --- Document uploads ----------------------------------------------------
+.member-upload-drop {
+  position: relative;
+  border: 1px dashed $gray-400;
+  border-radius: $border-radius;
+  background: #fff;
+  transition: border-color .12s ease, background-color .12s ease;
+
+  &:hover,
+  &.is-dragging {
+    border-color: $primary;
+    background: rgba($primary, .04);
+  }
+
+  &.is-invalid { border-color: $danger; }
+
+  // Shown while a large photo is being shrunk in the browser. Brief, but a
+  // 12-megapixel image takes long enough that a tile which simply sat there
+  // would read as a click that did nothing.
+  &.is-busy {
+    border-style: solid;
+    border-color: $primary;
+    background: rgba($primary, .04);
+
+    &::after {
+      content: "Preparing image…";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      border-radius: $border-radius;
+      background: rgba(#fff, .85);
+      color: $primary;
+      font-size: .8rem;
+      font-weight: 600;
+    }
+  }
+}
+
+// Covers the tile so the whole area is the click target, but stays invisible
+// rather than display:none — a hidden input cannot be focused by keyboard.
+.member-upload-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.member-upload-idle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .15rem;
+  padding: 1.1rem .75rem;
+  color: $gray-600;
+  text-align: center;
+
+  i {
+    font-size: 1.35rem;
+    color: $gray-500;
+  }
+}
+
+.member-upload-hint {
+  color: $gray-600;
+  font-size: .75rem;
+  line-height: 1.3;
+}
+
+.member-upload-preview {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem;
+  padding: .6rem;
+}
+
+.member-upload-thumb {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  overflow: hidden;
+  border-radius: $border-radius;
+  border: 1px solid $gray-300;
+  background: $gray-100;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+// min-width:0 is what actually lets the filename ellipsis instead of forcing
+// the row wider than its column.
+.member-upload-meta {
+  flex: 1 1 6rem;
+  min-width: 0;
+}
+
+.member-upload-name {
+  font-weight: 600;
+  font-size: .85rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.member-upload-clear { flex: 0 0 auto; }
+
+// Below sm the two scan tiles are full width, and a 3.25rem thumbnail beside a
+// filename and a delete button no longer fits on one line. Stack it.
+@include media-breakpoint-down(sm) {
+  .member-upload-preview {
+    align-items: flex-start;
+  }
+
+  .member-upload-thumb {
+    width: 100%;
+    height: 7rem;
+  }
+
+  .member-upload-meta {
+    flex: 1 1 auto;
+  }
+}
+
+// --- Passport photo ------------------------------------------------------
+.member-photo-frame {
+  position: relative;
+  width: 100%;
+  max-width: 190px;
+  aspect-ratio: var(--photo-ratio, 0.777);
+  overflow: hidden;
+  border: 1px solid $gray-300;
+  border-radius: $border-radius;
+  background: $gray-100;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.member-photo-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  color: $gray-500;
+  font-size: .8rem;
+
+  i { font-size: 1.75rem; }
+}
+
+.cropper-stage {
+  border-radius: $border-radius;
+  overflow: hidden;
+  background: #0f1a28;
+
+  canvas {
+    display: block;
+    width: 100%;
+    touch-action: none;
+    cursor: grab;
+
+    &:active { cursor: grabbing; }
+  }
+}
+
+@include media-breakpoint-down(lg) {
+  .member-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .member-form-rail-inner {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .member-rail-item {
+    width: auto;
+
+    .member-section-summary { display: none; }
+  }
+}
