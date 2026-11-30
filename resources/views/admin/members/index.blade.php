@@ -173,6 +173,10 @@
                                    class="btn btn-sm btn-outline-secondary" title="View">
                                     <i class="bi bi-eye"></i>
                                 </a>
+                                <a href="{{ route('admin.downline-report.index', ['member' => $member->id]) }}"
+                                   class="btn btn-sm btn-outline-danger" title="Downline report / PDF">
+                                    <i class="bi bi-file-earmark-pdf"></i>
+                                </a>
                                 <a href="{{ route('admin.members.edit', $member) }}"
                                    class="btn btn-sm btn-outline-secondary" title="Edit">
                                     <i class="bi bi-pencil"></i>

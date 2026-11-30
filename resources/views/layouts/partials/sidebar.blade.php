@@ -17,6 +17,7 @@
         'Network' => [
             ['label' => 'Members', 'icon' => 'bi-people', 'route' => 'admin.members.index', 'active' => 'admin.members.*'],
             ['label' => 'Sponsor Tree', 'icon' => 'bi-diagram-3', 'route' => 'admin.tree.index', 'active' => 'admin.tree.*'],
+            ['label' => 'Downline Report', 'icon' => 'bi-file-earmark-pdf', 'route' => 'admin.downline-report.index', 'active' => 'admin.downline-report.*'],
         ],
         'Sales' => [
             ['label' => 'Projects', 'icon' => 'bi-buildings', 'route' => 'admin.projects.index', 'active' => 'admin.projects.*'],

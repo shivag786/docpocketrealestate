@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\CompanySettingsController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DeveloperController;
 use App\Http\Controllers\Admin\DirectSaleController;
+use App\Http\Controllers\Admin\DownlineReportController;
 use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\MemberDocumentController;
 use App\Http\Controllers\Admin\MemberMediaController;
@@ -308,6 +309,15 @@ Route::middleware(['auth', 'active'])->group(function () {
                 Route::get('search', [TreeController::class, 'search'])->name('search');
                 Route::get('focus/{member}', [TreeController::class, 'focus'])->name('focus');
                 Route::get('downline/{member}', [TreeController::class, 'downline'])->name('downline');
+            });
+
+            // Downline report: pick a member, see their team level by level
+            // (level 1 = direct), and download all levels or one as a file.
+            Route::prefix('downline-report')->name('downline-report.')->group(function () {
+                Route::get('/', [DownlineReportController::class, 'index'])->name('index');
+                Route::get('export/{format}', [DownlineReportController::class, 'export'])
+                    ->whereIn('format', ['csv', 'xlsx', 'pdf'])
+                    ->name('export');
             });
         });
 });

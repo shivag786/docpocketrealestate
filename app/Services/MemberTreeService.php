@@ -143,20 +143,110 @@ class MemberTreeService
     /**
      * Every descendant of a member, with its level, as a paginated flat list.
      *
-     * Backs the "View Full Downline" control. Paginated because a branch may
-     * hold thousands of members and must never arrive in one response.
+     * Backs the "View Full Downline" control and the downline report.
+     * Paginated because a branch may hold thousands of members and must never
+     * arrive in one response. `$maxLevel` keeps levels 1..N; `$level` keeps
+     * exactly one level (1 = direct referrals).
      *
      * @return LengthAwarePaginator<int, Member>
      */
-    public function downline(Member $member, int $perPage = 25, int $page = 1, ?int $maxLevel = null): LengthAwarePaginator
+    public function downline(
+        Member $member,
+        int $perPage = 25,
+        int $page = 1,
+        ?int $maxLevel = null,
+        ?int $level = null,
+    ): LengthAwarePaginator {
+        $levels = $this->downlineLevelMap($member, $maxLevel, $level);
+
+        $ids = array_slice(array_keys($levels), ($page - 1) * $perPage, $perPage);
+
+        return new LengthAwarePaginator(
+            $this->hydrateDownline($ids, $levels),
+            count($levels),
+            $perPage,
+            $page,
+        );
+    }
+
+    /**
+     * How many descendants sit at each level below a member.
+     *
+     * Level 1 is the member's direct referrals, level 2 their referrals, and so
+     * on. Levels with nobody on them do not appear.
+     *
+     * @return array<int, int> level => member count, ascending by level
+     */
+    public function downlineLevelCounts(Member $member): array
     {
-        $bindings = [$member->id, self::MAX_DEPTH];
-        $levelFilter = '';
+        $rows = DB::select(
+            <<<SQL
+            WITH RECURSIVE tree AS (
+                SELECT id, 1 AS level
+                FROM members
+                WHERE sponsor_id = ? AND deleted_at IS NULL
+
+                UNION ALL
+
+                SELECT m.id, t.level + 1
+                FROM members m
+                INNER JOIN tree t ON m.sponsor_id = t.id
+                WHERE m.deleted_at IS NULL AND t.level < ?
+            )
+            SELECT level, COUNT(*) AS members FROM tree GROUP BY level ORDER BY level
+            SQL,
+            [$member->id, self::MAX_DEPTH]
+        );
+
+        $counts = [];
+        foreach ($rows as $row) {
+            $counts[(int) $row->level] = (int) $row->members;
+        }
+
+        return $counts;
+    }
+
+    /**
+     * Every descendant of a member, or only those on one level, unpaginated.
+     *
+     * Backs the downline report's downloads. `$limit` is a hard ceiling so a
+     * download of a very large branch cannot exhaust the process.
+     *
+     * @return Collection<int, Member>
+     */
+    public function downlineMembers(Member $member, ?int $level = null, int $limit = 5000): Collection
+    {
+        $levels = $this->downlineLevelMap($member, null, $level);
+
+        return $this->hydrateDownline(array_slice(array_keys($levels), 0, $limit), $levels);
+    }
+
+    /**
+     * Descendant ids mapped to their level, ordered by level and then by
+     * joining sequence — the order every downline listing shows.
+     *
+     * @return array<int, int> member id => level
+     */
+    private function downlineLevelMap(Member $member, ?int $maxLevel = null, ?int $level = null): array
+    {
+        // Stop the recursion at the deepest level anyone asked for, so a
+        // "level 1" request on a huge branch does not walk the whole branch.
+        $depth = min(self::MAX_DEPTH, $level ?? $maxLevel ?? self::MAX_DEPTH);
+
+        $bindings = [$member->id, $depth];
+        $conditions = [];
 
         if ($maxLevel !== null) {
-            $levelFilter = 'WHERE level <= ?';
+            $conditions[] = 'tree.level <= ?';
             $bindings[] = $maxLevel;
         }
+
+        if ($level !== null) {
+            $conditions[] = 'tree.level = ?';
+            $bindings[] = $level;
+        }
+
+        $where = $conditions === [] ? '' : 'WHERE '.implode(' AND ', $conditions);
 
         $rows = DB::select(
             <<<SQL
@@ -172,7 +262,11 @@ class MemberTreeService
                 INNER JOIN tree t ON m.sponsor_id = t.id
                 WHERE m.deleted_at IS NULL AND t.level < ?
             )
-            SELECT id, level FROM tree {$levelFilter}
+            SELECT tree.id, tree.level
+            FROM tree
+            INNER JOIN members ON members.id = tree.id
+            {$where}
+            ORDER BY tree.level, members.sequence_number, tree.id
             SQL,
             $bindings
         );
@@ -182,21 +276,32 @@ class MemberTreeService
             $levels[(int) $row->id] = (int) $row->level;
         }
 
-        $total = count($levels);
-        $ids = array_slice(array_keys($levels), ($page - 1) * $perPage, $perPage);
+        return $levels;
+    }
 
-        $members = $ids === []
-            ? collect()
-            : Member::query()
-                ->with('sponsor:id,name,member_code,sponsor_id')
-                ->withCount('directReferrals')
-                ->whereIn('id', $ids)
-                ->get()
-                ->sortBy(fn (Member $m) => [$levels[$m->id], $m->sequence_number])
-                ->values()
-                ->each(fn (Member $m) => $m->setAttribute('level', $levels[$m->id]));
+    /**
+     * Load the given descendants, in the given order, each tagged with its level.
+     *
+     * @param  array<int, int>  $ids
+     * @param  array<int, int>  $levels  member id => level
+     * @return Collection<int, Member>
+     */
+    private function hydrateDownline(array $ids, array $levels): Collection
+    {
+        if ($ids === []) {
+            return collect();
+        }
 
-        return new LengthAwarePaginator($members, $total, $perPage, $page);
+        $position = array_flip($ids);
+
+        return Member::query()
+            ->with('sponsor:id,name,member_code,sponsor_id')
+            ->withCount('directReferrals')
+            ->whereIn('id', $ids)
+            ->get()
+            ->sortBy(fn (Member $m) => $position[$m->id])
+            ->values()
+            ->each(fn (Member $m) => $m->setAttribute('level', $levels[$m->id]));
     }
 
     /**

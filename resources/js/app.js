@@ -10,6 +10,7 @@ import './member-form.js';
 import './member-tree.js';
 import './sale-entry.js';
 import './company-club.js';
+import './downline-report.js';
 
 /**
  * ---------------------------------------------------------------------------

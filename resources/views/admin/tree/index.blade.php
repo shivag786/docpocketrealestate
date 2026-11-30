@@ -99,6 +99,7 @@
                      data-search-url="{{ route('admin.tree.search') }}"
                      data-focus-url="{{ url('admin/tree/focus') }}"
                      data-downline-url="{{ url('admin/tree/downline') }}"
+                     data-report-url="{{ route('admin.downline-report.index') }}"
                      @if ($focus) data-initial-focus="{{ $focus->id }}" @endif>
 
                     <div class="tree-root" data-tree-container></div>

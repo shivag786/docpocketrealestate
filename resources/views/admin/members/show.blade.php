@@ -61,6 +61,9 @@
     <a href="{{ route('admin.tree.index', ['member' => $member->id]) }}" class="btn btn-sm btn-outline-primary">
         <i class="bi bi-diagram-3 me-1"></i>Tree
     </a>
+    <a href="{{ route('admin.downline-report.index', ['member' => $member->id]) }}" class="btn btn-sm btn-outline-danger">
+        <i class="bi bi-file-earmark-pdf me-1"></i>Downline PDF
+    </a>
     <a href="{{ route('admin.members.create') }}?sponsor_id={{ $member->id }}" class="btn btn-sm btn-outline-primary">
         <i class="bi bi-person-plus me-1"></i>Add referral
     </a>

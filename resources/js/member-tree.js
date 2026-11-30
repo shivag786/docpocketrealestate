@@ -29,6 +29,7 @@ function initMemberTree(root) {
         search: root.dataset.searchUrl,
         focus: root.dataset.focusUrl,
         downline: root.dataset.downlineUrl,
+        report: root.dataset.reportUrl,
     };
 
     // Nodes whose children have already been fetched.
@@ -135,6 +136,16 @@ function initMemberTree(root) {
             downlineBtn.innerHTML = '<i class="bi bi-list-nested"></i>';
             downlineBtn.title = 'View full downline';
             actions.append(downlineBtn);
+
+            // Straight to this member's level-wise report: no copying IDs.
+            if (urls.report) {
+                const reportBtn = document.createElement('a');
+                reportBtn.href = `${urls.report}?member=${node.id}`;
+                reportBtn.className = 'btn btn-outline-danger';
+                reportBtn.innerHTML = '<i class="bi bi-file-earmark-pdf"></i>';
+                reportBtn.title = 'Downline report / PDF';
+                actions.append(reportBtn);
+            }
         }
 
         card.append(toggle, identity, stats, actions);
